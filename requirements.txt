@@ -1,0 +1,32 @@
+# Core ML frameworks
+torch>=2.1.0
+torchaudio>=2.1.0
+
+# AudioCraft (the upstream library this workflow wraps)
+audiocraft>=1.3.0
+
+# Configuration and experiment management
+hydra-core>=1.3.0
+omegaconf>=2.3.0
+dora-search>=0.1.12
+
+# Distributed training
+flashy>=0.0.2
+
+# Model dependencies
+transformers>=4.31.0
+xformers>=0.0.22
+einops>=0.6.0
+
+# Audio processing
+soundfile>=0.12.0
+librosa>=0.10.0
+av>=10.0.0
+
+# Evaluation metrics
+torchmetrics>=0.11.0
+
+# Utilities
+numpy>=1.24.0
+tqdm>=4.65.0
+pyyaml>=6.0

@@ -1,0 +1,36 @@
+# Fine-tuning configuration for MusicGen Small (300M)
+#
+# Fine-tunes a pretrained MusicGen-small model on a custom dataset.
+# Expects a dataset path to be provided via CLI override.
+#
+# Usage:
+#   python scripts/train.py --config config/default.yaml \
+#       --experiment config/experiments/finetune_small.yaml \
+#       --dataset-path /path/to/your/dataset
+#
+# Or with Dora:
+#   dora run solver=musicgen/musicgen_base_32khz \
+#       continue_from=//pretrained/facebook/musicgen-small \
+#       optim.lr=1e-5 optim.epochs=50
+
+continue_from: "//pretrained/facebook/musicgen-small"
+
+optim:
+  epochs: 50
+  lr: 1.0e-5                # Lower LR for fine-tuning
+  updates_per_epoch: 1000
+
+dataset:
+  batch_size: 64
+  segment_duration: 30
+
+generate:
+  every: 10                 # More frequent sample generation for monitoring
+  lm:
+    use_sampling: true
+    top_k: 250
+
+evaluate:
+  every: 10
+  metrics:
+    base: true

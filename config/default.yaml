@@ -1,0 +1,100 @@
+# MusicGen Training Pipeline - Default Configuration
+#
+# This config mirrors AudioCraft's musicgen solver defaults.
+# Override values via CLI flags or experiment-specific YAML files.
+# See config/experiments/ for example experiment configurations.
+
+# === Core Settings ===
+solver: musicgen
+sample_rate: 32000
+channels: 1
+compression_model_checkpoint: "//pretrained/facebook/encodec_32khz"
+
+# === Token Configuration ===
+tokens:
+  padding_with_special_token: false
+
+# === Dataset ===
+dataset:
+  batch_size: 128          # Total batch size across all GPUs
+  num_workers: 10           # DataLoader workers per GPU
+  segment_duration: 30      # Audio segment length in seconds
+  min_segment_ratio: 0.8    # Minimum actual-to-target ratio for short files
+  return_info: true
+  sample_on_weight: false
+  sample_on_duration: false
+  train:
+    num_samples: 1000000    # Samples per training epoch (with replacement)
+  valid:
+    num_samples: 10000
+  evaluate:
+    num_samples: 1000
+  generate:
+    num_samples: 50
+
+# === Optimization ===
+optim:
+  epochs: 200
+  updates_per_epoch: 2000   # Gradient steps per epoch
+  lr: 1.0e-4
+  optimizer: adamw
+  max_norm: 1.0             # Gradient clipping max norm
+  eager_sync: true
+  adam:
+    betas: [0.9, 0.95]
+    weight_decay: 0.1
+    eps: 1.0e-8
+  ema:
+    use: true               # Track Exponential Moving Average of weights
+    updates: 10
+    device: cuda
+
+# === Learning Rate Schedule ===
+schedule:
+  lr_scheduler: cosine
+  cosine:
+    warmup: 4000            # Warmup steps
+    lr_min_ratio: 0.0
+    cycle_length: 1.0
+
+# === Mixed Precision ===
+autocast: true
+autocast_dtype: float16
+
+# === Checkpointing ===
+checkpoint:
+  save_last: true
+  save_every: 50            # Save persistent checkpoint every N epochs
+  keep_last: 10             # Keep N most recent checkpoints
+
+# === Generation (sample production during training) ===
+generate:
+  every: 25                 # Generate samples every N epochs
+  num_workers: 5
+  path: samples
+  audio:
+    format: wav
+    strategy: loudness
+    loudness_headroom_db: 14
+  lm:
+    prompted_samples: true
+    unprompted_samples: true
+    use_sampling: true
+    temp: 1.0
+    top_k: 250
+    top_p: 0.0
+
+# === Evaluation ===
+evaluate:
+  every: 25                 # Evaluate every N epochs
+  num_workers: 5
+  metrics:
+    base: false
+    fad: false
+    kld: false
+    text_consistency: false
+    chroma_cosine: false
+
+# === Deadlock Detection ===
+deadlock:
+  use: true

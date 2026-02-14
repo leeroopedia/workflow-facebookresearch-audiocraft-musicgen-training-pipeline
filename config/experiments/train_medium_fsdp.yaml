@@ -1,0 +1,42 @@
+# Training configuration for MusicGen Medium (1.5B) with FSDP
+#
+# Trains a MusicGen-medium model from scratch using Fully Sharded Data
+# Parallel (FSDP) for memory-efficient distributed training.
+# Requires 64+ GPUs for full-scale training.
+#
+# Usage with Dora:
+#   dora run solver=musicgen/musicgen_base_32khz \
+#       model/lm/model_scale=medium \
+#       optim.optimizer=adamw optim.lr=1e-4 \
+#       autocast=false fsdp.use=true
+
+# Model scale
+model_scale: medium
+
+# FSDP (must disable autocast)
+autocast: false
+fsdp:
+  use: true
+
+# Optimization tuned for medium model
+optim:
+  epochs: 500
+  updates_per_epoch: 2000
+  lr: 1.0e-4
+  optimizer: adamw
+  ema:
+    use: true
+    updates: 10
+    device: cuda
+
+# Larger batch for distributed
+dataset:
+  batch_size: 192           # Split across 64 GPUs = 3 per GPU
+  segment_duration: 30
+
+schedule:
+  lr_scheduler: cosine
+  cosine:
+    warmup: 4000
+    lr_min_ratio: 0.0
+    cycle_length: 1.0
